@@ -14,7 +14,7 @@ Your personal AI developer: a free website checkup, fixes you approve first, pro
 
 PressHelm AI Site Developer gives your WordPress site its own AI developer. Tell it what you want in plain words, from Claude, ChatGPT or your own Telegram bot, and it does the work on your real site: pages, posts, products, images, menus, forms, page builders and SEO. Changes that matter wait for your approval, site changes are saved before they run, the result is checked afterwards, and changes can be put back with one tap.
 
-= New in 1.0.4: the Website Doctor =
+= Website Doctor: find what is wrong, fix it, prove it =
 
 Run a free checkup from the PressHelm screen in WordPress, or ask "/checkup" in Telegram, or "check my site" in Claude or ChatGPT. In about 30 seconds you get a score and a short list of what is wrong, most serious first, in plain words: WordPress Site Health, PHP errors, a home page that does not load, broken links in your pages, images without alt text, pages without an SEO description, the leftover "Hello world!" post, the default tagline, plain permalinks, an "admin" username and a missing site icon.
 

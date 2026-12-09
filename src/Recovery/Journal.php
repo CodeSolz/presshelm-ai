@@ -267,6 +267,10 @@ final class Journal {
 					return $r;
 				}
 				break;
+			case 'alt_text':
+				// Target: "bulk"; before: {items: {attachment id: {exists, value}}}.
+				\PressHelm\Abilities\MediaAlt::restore( $before );
+				break;
 			case 'post_meta':
 				// Target: post id; before: {meta_key: {exists, value}}.
 				foreach ( $before as $key => $state ) {

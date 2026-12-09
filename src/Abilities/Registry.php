@@ -140,7 +140,7 @@ final class Registry {
 				'undo'        => null,
 			),
 		);
-		$all = array_merge( $own, Content::definitions(), Media::definitions(), MediaEdit::definitions(), MediaPlace::definitions(), Mail::definitions(), Report::definitions(), Terms::definitions(), Site::definitions(), Plugins::definitions(), Themes::definitions(), Database::definitions(), Ops::definitions(), Cache::definitions(), Revisions::definitions(), Generic::definitions(), Seo::definitions(), Woo::definitions(), Builder::definitions(), PluginRecords::definitions(), Forms::definitions(), Logs::definitions(), PageView::definitions(), Stage::definitions(), Users::definitions(), Comments::definitions(), Core::definitions(), FileTools::definitions(), \PressHelm\Woo\Catalog::definitions(), Porting::definitions(), ThirdParty::definitions(), Acf::definitions() );
+		$all = array_merge( $own, Content::definitions(), Media::definitions(), MediaEdit::definitions(), MediaPlace::definitions(), Mail::definitions(), Report::definitions(), Terms::definitions(), Site::definitions(), Plugins::definitions(), Themes::definitions(), Database::definitions(), Ops::definitions(), Cache::definitions(), Revisions::definitions(), Generic::definitions(), Seo::definitions(), Woo::definitions(), Builder::definitions(), PluginRecords::definitions(), Forms::definitions(), Logs::definitions(), PageView::definitions(), Stage::definitions(), Users::definitions(), Comments::definitions(), Core::definitions(), FileTools::definitions(), \PressHelm\Woo\Catalog::definitions(), Porting::definitions(), ThirdParty::definitions(), Acf::definitions(), Checkup::definitions(), MediaAlt::definitions() );
 		return $all;
 	}
 
@@ -237,6 +237,9 @@ final class Registry {
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
 			return new \WP_Error( 'presshelm_capability', 'Not allowed to read this post' );
 		}
+		if ( DbRules::post_holds_secrets( $post ) ) {
+			return new \WP_Error( 'presshelm_secret', 'This item stores a plugin\'s settings with secrets in it (e.g. a WPForms form). PressHelm does not read its raw content; use the forms tools.' );
+		}
 		return array(
 			'id'       => $post->ID,
 			'type'     => $post->post_type,
@@ -263,6 +266,9 @@ final class Registry {
 		}
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
 			return new \WP_Error( 'presshelm_capability', 'Not allowed to edit this post' );
+		}
+		if ( DbRules::post_holds_secrets( $post ) && ( isset( $p['content'] ) || isset( $p['excerpt'] ) ) ) {
+			return new \WP_Error( 'presshelm_secret', 'This item stores a plugin\'s settings with secrets in it (e.g. a WPForms form). Its content is not edited as text; use the forms tools.' );
 		}
 		$snippet = \PressHelm\Builders\Guard::refuse_snippet( $post );
 		if ( $snippet ) {

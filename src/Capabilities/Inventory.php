@@ -75,6 +75,7 @@ final class Inventory {
 			'snippets'       => apply_filters( 'presshelm_snippets_summary', null ), // WPCode, when the add-on is there.
 			'health'         => \PressHelm\Abilities\Logs::recent_fatals(),
 			'updates'        => self::updates(),
+			'checkup'        => \PressHelm\Abilities\Checkup::summary(),
 			'php'            => array(
 				'memory_limit'        => (string) ini_get( 'memory_limit' ),
 				'wp_memory_limit'     => defined( 'WP_MEMORY_LIMIT' ) ? (string) WP_MEMORY_LIMIT : '',

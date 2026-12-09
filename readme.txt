@@ -1,18 +1,30 @@
-=== PressHelm AI Site Developer ===
+=== PressHelm AI Site Developer – Website Doctor, MCP Server & Telegram AI Agent ===
 Contributors: codesolz, m.tuhin
-Tags: ai, ai assistant, telegram, mcp, content
+Tags: mcp, ai agent, site health, telegram, chatgpt
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-An AI developer for your content: ask in Telegram, Claude or ChatGPT, approve each change before it runs, and undo any change.
+Your personal AI developer: a free website checkup, fixes you approve first, proof each fix worked, one-tap undo. From Claude, ChatGPT or Telegram.
 
 == Description ==
 
-PressHelm AI Site Developer gives your WordPress site its own AI developer for content. Tell it what you want in plain words, in your own Telegram bot or from Claude or ChatGPT, and it does the work on your real site: pages, posts, products, images, menus, forms, page builders and SEO. Changes that matter wait for your approval, site changes are saved before they run, the site is checked afterwards, and changes can be put back with one tap.
+PressHelm AI Site Developer gives your WordPress site its own AI developer. Tell it what you want in plain words, from Claude, ChatGPT or your own Telegram bot, and it does the work on your real site: pages, posts, products, images, menus, forms, page builders and SEO. Changes that matter wait for your approval, site changes are saved before they run, the result is checked afterwards, and changes can be put back with one tap.
+
+= New in 1.0.4: the Website Doctor =
+
+Run a free checkup from the PressHelm screen in WordPress, or ask "/checkup" in Telegram, or "check my site" in Claude or ChatGPT. In about 30 seconds you get a score and a short list of what is wrong, most serious first, in plain words: WordPress Site Health, PHP errors, a home page that does not load, broken links in your pages, images without alt text, pages without an SEO description, the leftover "Hello world!" post, the default tagline, plain permalinks, an "admin" username and a missing site icon.
+
+While you are connected, the checkup also runs by itself once a week, and your Telegram bot tells you when it finds a new problem.
+
+For every problem the checkup says who can fix it: your AI developer, your AI developer with the free Power Tools extension, you, or your host. Ask your developer to fix them: it proposes one plan, waits for your approval, makes the changes, and then checks the same problems again. A problem counts as fixed only when the re-check shows it is gone.
+
+= Works with only Claude or ChatGPT =
+
+Already pay for Claude or ChatGPT? Choose "Use Claude or ChatGPT only" during setup: no AI API key and no Telegram bot needed. You can add them later.
 
 See it in action (1:33):
 
@@ -63,6 +75,7 @@ Your developer reads the site first, asks once for a whole plan of changes, carr
 * AI images made with your own AI account, with the model and estimated cost shown before you approve.
 * Resize, crop and compress images, or convert up to 20 at once to WebP; links in your pages follow.
 * Find any file, see where it is used, swap it everywhere, delete it safely and put images into pages.
+* Write alt text for up to 50 images in one approved step; each one is read back after saving, and one undo puts every old alt text back.
 
 **WooCommerce**
 
@@ -70,6 +83,7 @@ Your developer reads the site first, asks once for a whole plan of changes, carr
 
 **Checks and reports**
 
+* Website checkup (see above), from WordPress, Telegram, Claude or ChatGPT, with a re-check after each fix.
 * Reads the PHP error log with secrets masked and explains what broke.
 * Shows which caches the site uses, layer by layer (read only); email health (how the site sends mail, SPF and DMARC, recent failures, a test email to you).
 * Lists plugins, themes, users, settings and available updates so your developer understands the site. It does not install, update or remove plugins or themes, manage users, change site settings or change site code: those stay with you in WordPress (see "Site administration" below).
@@ -96,6 +110,7 @@ When you connect, you let PressHelm Cloud carry out the content tasks you ask fo
 
 * **Approvals** show what changes, where and how to undo it.
 * **Undo for every change**, and a site check after each change: if the site breaks, the change is undone automatically.
+* **Verified, not assumed:** after saving, PressHelm reads the change back from WordPress. If WordPress did not store it (for example because another plugin blocked the save), you are told so and nothing is reported as done.
 * **Your keys stay safe:** AI keys and bot tokens are kept encrypted in your PressHelm vault, never on this site.
 * **Receipts:** after every reply, what changed from PressHelm's own records, the AI used and its estimated cost.
 
@@ -114,7 +129,8 @@ Runs your AI developer, your Telegram bot and the Claude / ChatGPT connector, an
 * During setup: when you check an AI key, the key and the chosen provider are sent to PressHelm Cloud, which asks the provider which models the key can use and answers with the list (nothing is stored). "Sign in with OpenRouter" is completed by PressHelm Cloud the same way.
 * When you connect: your site address and name, this site's public signing key, and your AI key and bot token (stored in your vault; they are removed from this site). Your administrator email is filled in on PressHelm's sign-in page for you; PressHelm emails it a code to confirm it is yours.
 * When you choose "Sign in with your website" on PressHelm and confirm it here: a one-time signature from this site and your WordPress username. PressHelm also asks for a code from the account owner's email on a browser that has not signed in before.
-* While connected (about every minute): the plugin fetches the tasks you asked for and sends their results, and a short site report (WordPress and PHP versions, active theme and plugins, content counts, the limits you set, recent PHP errors with secrets masked, names and versions of available updates).
+* While connected (about every minute): the plugin fetches the tasks you asked for and sends their results, and a short site report (WordPress and PHP versions, active theme and plugins, content counts, the limits you set, recent PHP errors with secrets masked, names and versions of available updates, and the score and problem titles of the latest website checkup).
+* Once a week while connected: the plugin runs the read-only website checkup on your site (WP-Cron) and the next site report carries its result, so PressHelm can tell you about new problems. Nothing on the site is changed.
 * When you ask for it: the content, files or data a task needs, and files you ask the bot to send you.
 * Terms: https://presshelmai.com/terms/ · Privacy: https://presshelmai.com/privacy/
 
@@ -137,17 +153,25 @@ The AI itself is called by PressHelm Cloud with your key, at the provider you ch
 == Installation ==
 
 1. Install and activate PressHelm AI Site Developer from Plugins → Add New.
-2. Open PressHelm in the admin menu.
-3. Connect your AI: choose a provider, sign in or paste an API key, and pick a model.
-4. Add your Telegram bot: create one with @BotFather and paste its token (or, on the Business and Agency plans, use your account's shared bot).
-5. Connect to PressHelm Cloud and link your Telegram account.
-6. Optional: add PressHelm to Claude or ChatGPT from Connections → Claude & ChatGPT apps.
+2. Open PressHelm in the admin menu. You can run a free website checkup right away, before connecting anything.
+3. Choose how you will talk to your AI developer:
+   * **Claude or ChatGPT only:** click "Use Claude or ChatGPT only", connect to PressHelm Cloud, then add PressHelm to Claude or ChatGPT from Connections → Claude & ChatGPT apps.
+   * **Telegram with your own AI:** choose a provider, sign in or paste an API key and pick a model; add your Telegram bot (create one with @BotFather and paste its token, or on the Business and Agency plans use your account's shared bot); connect to PressHelm Cloud and link your Telegram account.
+4. Ask for "/checkup" (or "check my site") and let your developer fix what it can.
 
 == Frequently Asked Questions ==
 
 = Do I need a PressHelm account? =
 
 Yes. Connecting creates your PressHelm Cloud account, which runs your AI developer and keeps your keys in an encrypted vault.
+
+= Do I need an AI API key or a Telegram bot? =
+
+No, if you use Claude or ChatGPT: choose "Use Claude or ChatGPT only" in setup and your Claude or ChatGPT plan does the AI work. An API key and a bot are only needed for chatting in Telegram.
+
+= What does the website checkup look at, and does it change anything? =
+
+It only reads. It runs WordPress Site Health and its own checks (home page, recorded PHP errors, broken links in up to 100 recent pages and posts, image alt text, SEO descriptions, default content, tagline, permalinks, the "admin" username and the site icon) and lists what it found. Nothing changes until you ask your developer to fix something and approve it.
 
 = Who pays for the AI? =
 
@@ -175,8 +199,20 @@ No. On the Business and Agency plans one Telegram bot (and one Claude or ChatGPT
 2. Connect your AI: provider, sign-in or API key, and models in one form.
 3. Task history with today's and this month's numbers.
 4. Claude & ChatGPT apps: connect PressHelm as a connector.
+5. Website checkup: a score and what to fix first, with who can fix each problem.
 
 == Changelog ==
+
+= Version: 1.0.4 ( December 9, 2026 ) =
+* New: Website Doctor. A free checkup from the PressHelm screen, "/checkup" in Telegram, or "check my site" in Claude or ChatGPT. It lists what is wrong, most serious first, says who can fix each problem, and after a fix checks the same problems again, so a problem counts as fixed only when it is gone.
+* New: set up with only Claude or ChatGPT. No AI API key and no Telegram bot needed; add them later if you want.
+* New: your AI can write alt text for up to 50 images in one approved step. Each one is read back after saving, and one undo puts every old alt text back.
+* Fix: a featured image or SEO field that WordPress did not store (for example because another plugin blocked it) was reported as changed. PressHelm now reads every value back, reports what was not stored, and undoes the step if nothing was stored.
+* Fix: a menu change is now checked after saving (new items exist, renamed items have the new title, moved items have the new parent, removed items are gone). If anything does not match, the whole change is undone and you are told why.
+* New: the checkup runs by itself once a week while connected, and your Telegram bot tells you about new problems only (each one once).
+* New: your Telegram bot shows its commands in Telegram's menu, with /checkup first.
+* Security: database rows now hide columns named like secrets (for example two-factor secrets and recovery codes, payment tokens). Fields whose names say they hold a secret are never searched or edited as text, and the raw content of WPForms forms and Customizer drafts (which hold plugin secrets) is no longer read or edited as text.
+* Extensions can add their own checks to the website checkup; PressHelm Power Tools adds the PHP fatal errors it recorded in the last 24 hours.
 
 = Version: 1.0.3 ( November 24, 2026 ) =
 * New: Advanced Custom Fields. Your AI can read the ACF fields of a page, post or category and change them through ACF itself, with each value checked against its field. Undo puts every value back. Options pages can be read, with passwords and keys hidden.

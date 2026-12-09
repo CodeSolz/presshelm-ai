@@ -77,6 +77,19 @@
 		} );
 	} );
 
+	// ------------------------------------------------------------------ Website checkup: busy state while it runs
+	Array.prototype.forEach.call( document.querySelectorAll( 'form.ph-checkup-run' ), function ( form ) {
+		form.addEventListener( 'submit', function () {
+			var b = form.querySelector( 'button[type="submit"]' );
+			if ( b ) {
+				b.textContent = b.getAttribute( 'data-busy' );
+				window.setTimeout( function () {
+					b.disabled = true; // After the form is sent, so the submit itself is not blocked.
+				}, 0 );
+			}
+		} );
+	} );
+
 	// ------------------------------------------------------------------ "Try asking": copy a prompt
 	Array.prototype.forEach.call( document.querySelectorAll( '.ph-idea[data-copy-text]' ), function ( btn ) {
 		btn.addEventListener( 'click', function () {

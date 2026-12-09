@@ -157,6 +157,10 @@ final class Pairing {
 			return $body;
 		}
 		if ( ! $body ) {
+			$c = Connection::get();
+			if ( ! empty( $c['site_id'] ) && \PressHelm\Onboarding\State::apps_only() && empty( $c['ai'] ) && empty( $c['telegram'] ) ) {
+				Connection::update( array( 'handoff' => 'done' ) ); // Claude / ChatGPT only: there is nothing to hand off.
+			}
 			return true; // Nothing staged (e.g. reconnect).
 		}
 		$res = Cloud::post( '/v1/connector/credentials', $body );

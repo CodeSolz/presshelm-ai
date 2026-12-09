@@ -34,6 +34,7 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Connect\VerifyController::class, 'register' ) );
 		add_action( 'rest_api_init', array( Bridge\WakeController::class, 'register' ) );
 		add_action( 'presshelm_poll_now', array( Bridge\Poller::class, 'run' ) );
+		add_action( Abilities\Checkup::WEEKLY_HOOK, array( Abilities\Checkup::class, 'weekly' ) );
 		add_action( 'wp_mail_failed', array( Abilities\Mail::class, 'record_failure' ) );
 		// Another plugin switched on or off can add or remove abilities (forms, snippets, shop): the next
 		// poll tells the cloud at once.

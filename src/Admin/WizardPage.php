@@ -44,7 +44,7 @@ final class WizardPage {
 		add_action( 'admin_init', array( self::class, 'handle_returns' ), 1 );
 		add_action( 'admin_notices', array( self::class, 'stopped_notice' ) );
 		AiForm::register();
-		foreach ( array( 'telegram', 'telegram_shared', 'connect', 'retry_handoff', 'tg_open', 'tg_decide', 'disconnect', 'reset', 'change_start', 'change_cancel', 'reconnect', 'journal_restore', 'rotate_keys', 'emergency_stop', 'emergency_resume', 'save_policy', 'save_mcp', 'save_ai_guard', 'app_decide', 'app_revoke', 'approval_decide', 'site_login' ) as $action ) {
+		foreach ( array( 'telegram', 'telegram_shared', 'connect', 'retry_handoff', 'tg_open', 'tg_decide', 'disconnect', 'reset', 'change_start', 'change_cancel', 'reconnect', 'journal_restore', 'rotate_keys', 'emergency_stop', 'emergency_resume', 'save_policy', 'save_mcp', 'save_ai_guard', 'app_decide', 'app_revoke', 'approval_decide', 'site_login', 'checkup', 'apps_only' ) as $action ) {
 			add_action( 'admin_post_presshelm_' . $action, array( self::class, 'action_' . $action ) );
 		}
 	}
@@ -340,6 +340,24 @@ final class WizardPage {
 		self::go( Tabs::url( 'disconnect' ) );
 	}
 
+	/** Step 1 shortcut: use PressHelm only from Claude or ChatGPT (no AI key, no Telegram bot). */
+	public static function action_apps_only() {
+		self::guard( 'apps_only' );
+		State::set_apps_only( true );
+		self::go( self::url( 'connect' ) );
+	}
+
+	/** Website checkup box: runs the Website Doctor now (read-only) and shows the result. */
+	public static function action_checkup() {
+		self::guard( 'checkup' );
+		$r = \PressHelm\Abilities\Checkup::run( array() );
+		$c = (array) $r['counts'];
+		/* translators: 1: score, 2: critical problems, 3: warnings, 4: notes */
+		self::notice( 'success', sprintf( __( 'Checkup done: %1$d / 100 (%2$d critical, %3$d to improve, %4$d notes).', 'presshelm-ai' ), (int) $r['score'], (int) ( $c['critical'] ?? 0 ), (int) ( $c['warning'] ?? 0 ), (int) ( $c['info'] ?? 0 ) ) );
+		$back = wp_get_referer();
+		self::go( $back ? $back : self::url() );
+	}
+
 	/** Permissions tab: the owner's own limits per area (can only tighten). */
 	public static function action_save_policy() {
 		self::guard( 'save_policy' );
@@ -448,6 +466,7 @@ final class WizardPage {
 	public static function action_reset() {
 		self::guard( 'reset' );
 		PendingCredentials::wipe();
+		State::set_apps_only( false );
 		delete_transient( Pairing::TRANSIENT );
 		self::go( self::url( 'ai' ) );
 	}
@@ -613,7 +632,9 @@ final class WizardPage {
 		self::render_progress( $step );
 		echo '<div class="presshelm-card">';
 		call_user_func( array( self::class, 'step_' . $step ) );
-		echo '</div></div>';
+		echo '</div>';
+		CheckupCard::render(); // Useful before the site is connected: what PressHelm finds here.
+		echo '</div>';
 	}
 
 	/**
@@ -743,6 +764,9 @@ final class WizardPage {
 		echo '<div class="ph-head"><div class="ph-head-text"><p class="ph-eyebrow">' . esc_html__( 'Step 1 · AI & model', 'presshelm-ai' ) . '</p>';
 		echo '<h2 class="ph-headline">' . esc_html__( 'Connect your AI.', 'presshelm-ai' ) . '</h2>';
 		echo '<p class="ph-sub">' . esc_html__( 'PressHelm uses your own AI provider account. Usage is billed by your provider, not by PressHelm.', 'presshelm-ai' ) . '</p></div></div>';
+		echo '<div class="ph-apps-only"><div><strong>' . esc_html__( 'Only want to use Claude or ChatGPT?', 'presshelm-ai' ) . '</strong><p>' . esc_html__( 'Skip the API key and the Telegram bot: connect this site and add PressHelm to the Claude or ChatGPT plan you already have. You can add Telegram later.', 'presshelm-ai' ) . '</p></div>';
+		self::form_open( 'apps_only' );
+		echo '<button type="submit" class="ph-btn ph-btn-outline">' . esc_html__( 'Use Claude or ChatGPT only', 'presshelm-ai' ) . '</button></form></div>';
 		AiForm::render( 'wizard' );
 	}
 
@@ -797,6 +821,23 @@ final class WizardPage {
 	/** Step: Connect to PressHelm Cloud. */
 	private static function step_connect() {
 		$p = PendingCredentials::record();
+		if ( State::apps_only() && empty( $p['ai']['model'] ) && empty( $p['telegram'] ) ) {
+			echo '<h2>' . esc_html__( 'Connect to PressHelm Cloud', 'presshelm-ai' ) . '</h2>';
+			echo '<p class="description">' . esc_html__( 'You will sign up or log in on PressHelm with your email, approve this site, and come straight back here. Then you add PressHelm to Claude or ChatGPT in one step.', 'presshelm-ai' ) . '</p>';
+			echo '<ul class="presshelm-summary">';
+			echo '<li>' . esc_html__( 'Chat app: Claude or ChatGPT, on your own plan', 'presshelm-ai' ) . '</li>';
+			echo '<li>' . esc_html__( 'AI key and Telegram bot: not needed (you can add them later)', 'presshelm-ai' ) . '</li>';
+			/* translators: %s: site URL */
+			echo '<li>' . esc_html( sprintf( __( 'Site: %s', 'presshelm-ai' ), home_url( '/' ) ) ) . '</li>';
+			echo '</ul>';
+			self::form_open( 'connect' );
+			submit_button( __( 'Connect to PressHelm Cloud', 'presshelm-ai' ), 'primary hero', 'submit', false );
+			echo '</form>';
+			self::form_open( 'reset' );
+			submit_button( __( 'Use Telegram and my own AI key instead', 'presshelm-ai' ), 'link', 'submit', false );
+			echo '</form>';
+			return;
+		}
 		if ( empty( $p['ai']['model'] ) || empty( $p['telegram'] ) ) {
 			echo '<p>' . esc_html__( 'Finish the AI provider and Telegram steps first.', 'presshelm-ai' ) . '</p><p><a class="button" href="' . esc_url( self::url( empty( $p['ai']['model'] ) ? 'ai' : 'telegram' ) ) . '">' . esc_html__( 'Back', 'presshelm-ai' ) . '</a></p>';
 			return;
@@ -844,6 +885,14 @@ final class WizardPage {
 		$pending = $live_ok && ! empty( $live['pending_requests'] ) ? (array) $live['pending_requests'] : array();
 
 		echo '<h2>' . esc_html__( 'Connected successfully', 'presshelm-ai' ) . '</h2>';
+		if ( $done && ! $ai && ! $tg && State::apps_only() ) {
+			echo '<ul class="presshelm-checklist"><li class="ok">' . esc_html__( 'Site connected to PressHelm Cloud', 'presshelm-ai' ) . '</li>';
+			echo '<li class="pending">' . esc_html__( 'Next: add PressHelm to Claude or ChatGPT (one step)', 'presshelm-ai' ) . '</li></ul>';
+			echo '<p><a class="button button-primary hero" href="' . esc_url( Tabs::url( 'apps' ) ) . '">' . esc_html__( 'Add PressHelm to Claude or ChatGPT', 'presshelm-ai' ) . '</a></p>';
+			echo '<p class="description">' . esc_html__( 'Want your own Telegram bot too? It uses your own AI key; add both any time from Settings.', 'presshelm-ai' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Try first: "Run a website checkup and fix what you can."', 'presshelm-ai' ) . '</p>';
+			return;
+		}
 		if ( $owner ) {
 			$owner_label = ! empty( $owner['username'] ) ? '@' . $owner['username'] : (string) $owner['id'];
 			/* translators: %s: Telegram username or id */

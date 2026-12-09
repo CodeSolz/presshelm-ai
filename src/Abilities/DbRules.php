@@ -51,6 +51,39 @@ final class DbRules {
 	}
 
 	/**
+	 * Post types whose stored content is a plugin's settings with secrets in it (WPForms forms and
+	 * form templates: webhook tokens, payment keys; Customizer drafts: pending option values). Their
+	 * raw content is never read or edited as text; forms change through the forms tools.
+	 */
+	const SECRET_POST_TYPES = array( 'wpforms', 'wpforms-template', 'customize_changeset' );
+
+	/**
+	 * Whether a post's raw content holds secrets (one of SECRET_POST_TYPES, or a revision of one).
+	 *
+	 * @param \WP_Post|object $post Post.
+	 * @return bool
+	 */
+	public static function post_holds_secrets( $post ) {
+		$type = (string) ( $post->post_type ?? '' );
+		if ( 'revision' === $type && ! empty( $post->post_parent ) && function_exists( 'get_post_type' ) ) {
+			$type = (string) get_post_type( (int) $post->post_parent );
+		}
+		return in_array( $type, self::SECRET_POST_TYPES, true );
+	}
+
+	/**
+	 * Whether a database column holds a secret by its name (Wordfence Login Security's 2FA `secret`
+	 * and `recovery` codes, a payment `token`, an `api_key` column).
+	 *
+	 * @param string $column Column name.
+	 * @return bool
+	 */
+	public static function is_secret_column( $column ) {
+		$c = strtolower( (string) $column );
+		return self::is_secret_field( $c ) || (bool) preg_match( '/^(recovery|recovery_?codes?|backup_?codes?|otp|totp_?seed|2fa_?seed)$/', $c );
+	}
+
+	/**
 	 * Redacts secrets in one row read from the database.
 	 *
 	 * @param array $row Column → value.
@@ -68,6 +101,11 @@ final class DbRules {
 			}
 		}
 		foreach ( $row as $col => $value ) {
+			if ( is_string( $col ) && ! isset( self::KEY_COLUMNS[ $col ] ) && ! in_array( $col, self::KEY_COLUMNS, true ) && self::is_secret_column( $col ) && null !== $value && '' !== $value && self::REDACTED !== $value ) {
+				// A column named like a secret (2FA secrets and recovery codes, payment tokens).
+				$row[ $col ] = self::REDACTED;
+				continue;
+			}
 			// Password hashes wherever they are (phpass, bcrypt, argon2, WordPress 6.8+ "$wp$").
 			if ( is_string( $value ) && preg_match( '/^\$(P|H|wp\$2y|2[aby]|argon2i?d?)\$/', $value ) ) {
 				$row[ $col ] = self::REDACTED;

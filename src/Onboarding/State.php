@@ -20,6 +20,31 @@ defined( 'ABSPATH' ) || exit;
  */
 final class State {
 
+	/** Setup mode chosen by the owner: 'apps' = Claude / ChatGPT only (no AI key, no Telegram bot). */
+	const MODE_OPTION = 'presshelm_setup_mode';
+
+	/**
+	 * Whether the owner chose to use PressHelm only from Claude or ChatGPT.
+	 *
+	 * @return bool
+	 */
+	public static function apps_only() {
+		return 'apps' === get_option( self::MODE_OPTION );
+	}
+
+	/**
+	 * Chooses (or leaves) the Claude / ChatGPT-only setup.
+	 *
+	 * @param bool $on Apps only.
+	 */
+	public static function set_apps_only( $on ) {
+		if ( $on ) {
+			update_option( self::MODE_OPTION, 'apps', false );
+		} else {
+			delete_option( self::MODE_OPTION );
+		}
+	}
+
 	/**
 	 * Current state.
 	 *
@@ -57,9 +82,9 @@ final class State {
 			case 'CLOUD_AUTH_PENDING':
 				return 'connect';
 			case 'AI_STAGED':
-				return 'telegram';
+				return self::apps_only() ? 'connect' : 'telegram';
 			default:
-				return 'ai';
+				return self::apps_only() ? 'connect' : 'ai';
 		}
 	}
 }

@@ -161,6 +161,10 @@ final class Poller {
 			set_transient( 'presshelm_snapshot_prune', 1, DAY_IN_SECONDS );
 			\PressHelm\Recovery\Snapshots::prune();
 		}
+		// The weekly website checkup runs in its own WP-Cron event, never inside this poll.
+		if ( ! EmergencyStop::active() && ! wp_next_scheduled( \PressHelm\Abilities\Checkup::WEEKLY_HOOK ) && \PressHelm\Abilities\Checkup::weekly_due() ) {
+			wp_schedule_single_event( time() + 5 * MINUTE_IN_SECONDS, \PressHelm\Abilities\Checkup::WEEKLY_HOOK );
+		}
 		set_transient( self::HEARTBEAT, time(), 5 * MINUTE_IN_SECONDS );
 		// No loopback request from the cron path: a cached result is reused (Inventory).
 		$inv = \PressHelm\Capabilities\Inventory::report( false );
@@ -189,5 +193,6 @@ final class Poller {
 	 */
 	public static function unschedule() {
 		wp_clear_scheduled_hook( self::HOOK );
+		wp_clear_scheduled_hook( \PressHelm\Abilities\Checkup::WEEKLY_HOOK );
 	}
 }

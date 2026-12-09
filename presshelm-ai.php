@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       PressHelm AI Site Developer
+ * Plugin Name:       PressHelm AI Site Developer – Website Doctor, MCP Server & Telegram AI Agent
  * Plugin URI:        https://presshelmai.com/
- * Description:       An AI developer for your content: ask in Telegram, Claude or ChatGPT, approve each change before it runs, and undo any change.
- * Version:           1.0.3
+ * Description:       Your personal AI developer: a free website checkup, fixes you approve first, proof each fix worked, one-tap undo. From Claude, ChatGPT or Telegram.
+ * Version:           1.0.4
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            CodeSolz
@@ -28,7 +28,7 @@ if ( defined( 'PRESSHELM_VERSION' ) ) {
 	return;
 }
 
-define( 'PRESSHELM_VERSION', '1.0.3' );
+define( 'PRESSHELM_VERSION', '1.0.4' );
 define( 'PRESSHELM_FILE', __FILE__ );
 define( 'PRESSHELM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PRESSHELM_URL', plugin_dir_url( __FILE__ ) );

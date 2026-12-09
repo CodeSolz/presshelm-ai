@@ -375,3 +375,29 @@ a.ph-page:focus { outline: 0; box-shadow: 0 0 0 2px var(--ph-primary); }
 	.ph-app label.ph-provider, .ph-btn { transition: none; }
 	.ph-health.is-busy .ph-load-models .ph-icon { animation: none; }
 }
+
+/* Website checkup (Website Doctor) */
+.ph-checkup .ph-box-head h3 { margin: 0; }
+.ph-checkup-score { font-size: 20px; font-weight: 700; padding: 4px 12px; border-radius: 10px; }
+.ph-checkup-ok { color: var(--ph-ok-ink); background: var(--ph-ok-soft); }
+.ph-checkup-warn { color: var(--ph-warn); background: var(--ph-warn-soft); }
+.ph-checkup-bad { color: var(--ph-bad); background: var(--ph-bad-soft); }
+.ph-checkup-counts { margin: 0 0 12px; font-size: 14px; color: var(--ph-text); }
+.ph-checkup-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ph-checkup-list li { display: flex; gap: 12px; align-items: flex-start; margin: 0; }
+.ph-checkup-item { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.ph-checkup-who { color: var(--ph-muted); font-size: 13px; }
+.ph-sev { flex: 0 0 auto; min-width: 64px; text-align: center; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ph-line); color: var(--ph-muted); background: var(--ph-soft); }
+.ph-sev-critical { color: var(--ph-bad); background: var(--ph-bad-soft); border-color: #f4c7c3; }
+.ph-sev-warning { color: var(--ph-warn); background: var(--ph-warn-soft); border-color: var(--ph-warn-line); }
+.ph-checkup-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ph-checkup-actions form { margin: 0; }
+.ph-checkup-clear { color: var(--ph-ok-ink); }
+.presshelm .ph-checkup { margin-top: 16px; }
+@media (max-width: 600px) { .ph-checkup-list li { flex-direction: column; gap: 4px; } .ph-checkup-actions .ph-btn { width: 100%; } }
+
+/* Step 1: Claude / ChatGPT only */
+.ph-apps-only { display: flex; gap: 16px; align-items: center; justify-content: space-between; border: 1px solid var(--ph-primary-line); background: var(--ph-primary-soft); border-radius: 12px; padding: 14px 18px; margin: 0 0 20px; }
+.ph-apps-only p { margin: 4px 0 0; color: var(--ph-text); font-size: 14px; }
+.ph-apps-only form { margin: 0; flex: 0 0 auto; }
+@media (max-width: 600px) { .ph-apps-only { flex-direction: column; align-items: stretch; } .ph-apps-only .ph-btn { width: 100%; } }

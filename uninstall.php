@@ -8,6 +8,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 wp_clear_scheduled_hook( 'presshelm_poll' );
+wp_clear_scheduled_hook( 'presshelm_checkup_weekly' );
 global $wpdb;
 // The task user goes too; anything it wrote (revisions, media) passes to the admin who connected the site.
 $presshelm_task_user = (int) get_option( 'presshelm_task_user' );
@@ -34,7 +35,7 @@ delete_option( 'presshelm_task_user' );
 foreach ( array( 'ledger', 'journal' ) as $presshelm_table ) {
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'presshelm_' . $presshelm_table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall removes our own tables.
 }
-foreach ( array( 'presshelm_pending', 'presshelm_connection', 'presshelm_site_keys', 'presshelm_site_keys_next', 'presshelm_db_version', 'presshelm_last_wake', 'presshelm_emergency_stop', 'presshelm_custom_plugins', 'presshelm_themes', 'presshelm_local_policy', 'presshelm_mcp_expose', 'presshelm_mail_failures' ) as $presshelm_option ) {
+foreach ( array( 'presshelm_pending', 'presshelm_connection', 'presshelm_site_keys', 'presshelm_site_keys_next', 'presshelm_db_version', 'presshelm_last_wake', 'presshelm_emergency_stop', 'presshelm_custom_plugins', 'presshelm_themes', 'presshelm_local_policy', 'presshelm_mcp_expose', 'presshelm_mail_failures', 'presshelm_checkup_last', 'presshelm_setup_mode' ) as $presshelm_option ) {
 	delete_option( $presshelm_option );
 }
 foreach ( array( 'presshelm_pairing', 'presshelm_pairing_exchanging', 'presshelm_activation_redirect', 'presshelm_tg_waiting' ) as $presshelm_transient ) {

@@ -53,6 +53,9 @@ final class Dashboard {
 	 */
 	public static function ready() {
 		$c = Connection::get();
+		if ( ! empty( $c['site_id'] ) && 'done' === ( $c['handoff'] ?? '' ) && empty( $c['ai'] ) && empty( $c['telegram'] ) && \PressHelm\Onboarding\State::apps_only() ) {
+			return true; // Claude / ChatGPT only: connected is ready.
+		}
 		if ( empty( $c['site_id'] ) || empty( $c['ai'] ) || empty( $c['telegram'] ) || 'done' !== ( $c['handoff'] ?? '' ) ) {
 			return false;
 		}
@@ -74,6 +77,7 @@ final class Dashboard {
 		self::recent();
 		self::safety();
 		echo '</div>';
+		CheckupCard::render();
 		self::ideas();
 	}
 

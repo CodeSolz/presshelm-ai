@@ -180,6 +180,12 @@ final class Generic {
 		if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) ) {
 			return new \WP_Error( 'presshelm_not_found', 'Post not found (give its id).' );
 		}
+		if ( DbRules::post_holds_secrets( $post ) ) {
+			return new \WP_Error( 'presshelm_secret', 'This item stores a plugin\'s settings with secrets in it (e.g. a WPForms form). PressHelm does not read or change it as text; use the forms tools.' );
+		}
+		if ( 'meta' === $type && DbRules::is_secret_key( (string) ( $p['meta_key'] ?? '' ) ) ) {
+			return new \WP_Error( 'presshelm_secret', 'That field holds a secret (its name says so); PressHelm does not read or change it.' );
+		}
 		if ( 'post' === $type ) {
 			$field = (string) ( $p['field'] ?? 'post_content' );
 			if ( ! in_array( $field, self::POST_FIELDS, true ) ) {
@@ -315,10 +321,18 @@ final class Generic {
 		if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) ) {
 			return new \WP_Error( 'presshelm_not_found', 'Post not found (give its id).' );
 		}
-		$find   = (string) $p['pattern'];
-		$fields = array();
-		$keys   = 0;
+		if ( DbRules::post_holds_secrets( $post ) ) {
+			return new \WP_Error( 'presshelm_secret', 'This item stores a plugin\'s settings with secrets in it (e.g. a WPForms form). PressHelm does not search it as text; use the forms tools.' );
+		}
+		$find    = (string) $p['pattern'];
+		$fields  = array();
+		$keys    = 0;
+		$skipped = 0;
 		foreach ( (array) get_post_meta( $post->ID ) as $key => $values ) {
+			if ( DbRules::is_secret_key( (string) $key ) ) {
+				++$skipped; // Never searched: a match would show part of the secret.
+				continue;
+			}
 			++$keys;
 			foreach ( (array) $values as $raw ) {
 				$raw = (string) $raw; // As stored: serialized data stays a string here.
@@ -352,6 +366,7 @@ final class Generic {
 		return array(
 			'target'          => 'all meta of #' . $post->ID,
 			'meta_keys'       => $keys,
+			'secret_skipped'  => $skipped,
 			'fields'          => $fields,
 			'in_post_content' => false !== $in_content,
 			'next'            => $fields ? 'Search the field with meta_key for exact matches, then edit it with content.text_edit.' : 'The text is not in this post\'s meta.',

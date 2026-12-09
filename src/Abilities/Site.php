@@ -355,12 +355,65 @@ final class Site {
 					break;
 			}
 		}
+		$problems = self::menu_problems( $menu_id, $ops, $added );
+		if ( $problems ) {
+			Journal::restore( $journal );
+			return new \WP_Error( 'presshelm_not_stored', 'WordPress did not store every menu change, so the menu was put back as it was: ' . implode( '; ', $problems ), array( 'problems' => $problems ) );
+		}
 		return array(
 			'menu_id'    => $menu_id,
 			'added'      => $added,
 			'items'      => self::items( $menu_id ),
+			'verified'   => 'the menu was read back after saving and every change is there',
 			'journal_id' => $journal,
 		);
+	}
+
+	/**
+	 * Menu changes WordPress did not store, read back from the saved menu.
+	 *
+	 * @param int   $menu_id Menu id.
+	 * @param array $ops     Operations applied.
+	 * @param int[] $added   Ids of added items.
+	 * @return string[]
+	 */
+	public static function menu_problems( $menu_id, array $ops, array $added ) {
+		wp_cache_delete( $menu_id, 'nav_menu_items' );
+		$now = array();
+		foreach ( self::items( $menu_id ) as $it ) {
+			$now[ $it['id'] ] = $it;
+		}
+		$same = static function ( $a, $b ) {
+			return trim( html_entity_decode( wp_strip_all_tags( (string) $a ), ENT_QUOTES, 'UTF-8' ) ) === trim( html_entity_decode( wp_strip_all_tags( (string) $b ), ENT_QUOTES, 'UTF-8' ) );
+		};
+		$out  = array();
+		foreach ( $added as $id ) {
+			if ( ! isset( $now[ (int) $id ] ) ) {
+				$out[] = 'added item ' . (int) $id . ' is not in the menu';
+			}
+		}
+		foreach ( $ops as $n => $op ) {
+			$item = (int) ( $op['item_id'] ?? 0 );
+			$what = (string) ( $op['op'] ?? '' );
+			$at   = 'operation ' . ( (int) $n + 1 ) . ' (' . $what . ')';
+			if ( 'remove' === $what && isset( $now[ $item ] ) ) {
+				$out[] = $at . ': the item is still there';
+			} elseif ( 'rename' === $what ) {
+				$want = sanitize_text_field( (string) ( $op['title'] ?? '' ) );
+				if ( ! isset( $now[ $item ] ) ) {
+					$out[] = $at . ': the item is gone';
+				} elseif ( '' !== $want && ! $same( $want, $now[ $item ]['title'] ) ) {
+					$out[] = $at . ': the title is still "' . $now[ $item ]['title'] . '"';
+				}
+			} elseif ( 'move' === $what ) {
+				if ( ! isset( $now[ $item ] ) ) {
+					$out[] = $at . ': the item is gone';
+				} elseif ( isset( $op['parent'] ) && (int) $op['parent'] !== (int) $now[ $item ]['parent'] ) {
+					$out[] = $at . ': the item is still under ' . ( $now[ $item ]['parent'] ? 'item ' . $now[ $item ]['parent'] : 'the top level' );
+				}
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -691,10 +744,48 @@ final class Site {
 				update_post_meta( $post->ID, $key, wp_slash( $value ) );
 			}
 		}
-		return array(
-			'id'         => $post->ID,
-			'changed'    => array_keys( $changes ),
-			'journal_id' => $journal,
+		// Read every value back: report only what WordPress really stored (a plugin can refuse a write).
+		wp_cache_delete( $post->ID, 'post_meta' );
+		$stored     = array();
+		$not_stored = array();
+		foreach ( $changes as $key => $value ) {
+			$now = '_thumbnail_id' === $key ? (int) get_post_thumbnail_id( $post->ID ) : (string) get_post_meta( $post->ID, $key, true );
+			if ( self::meta_matches( $key, $value, $now ) ) {
+				$stored[] = $key;
+			} else {
+				$not_stored[] = $key;
+			}
+		}
+		if ( ! $stored ) {
+			Journal::restore( $journal );
+			return new \WP_Error( 'presshelm_not_stored', 'WordPress did not store the change (a plugin may have refused it); nothing was changed.', array( 'not_stored' => $not_stored ) );
+		}
+		return array_filter(
+			array(
+				'id'         => $post->ID,
+				'changed'    => $stored,
+				'not_stored' => $not_stored,
+				'verified'   => 'each value was read back after saving',
+				'journal_id' => $journal,
+			),
+			static function ( $v ) {
+				return array() !== $v;
+			}
 		);
+	}
+
+	/**
+	 * Whether a meta value read back matches what was written.
+	 *
+	 * @param string     $key   Meta key.
+	 * @param string|int $want  Written value.
+	 * @param string|int $now   Value read back.
+	 * @return bool
+	 */
+	public static function meta_matches( $key, $want, $now ) {
+		if ( '_thumbnail_id' === $key ) {
+			return (int) $want === (int) $now;
+		}
+		return trim( (string) $want ) === trim( (string) $now );
 	}
 }

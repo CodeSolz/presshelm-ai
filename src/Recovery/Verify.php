@@ -81,6 +81,18 @@ final class Verify {
 	}
 
 	/**
+	 * Closes tags that miss their ">" (a "<" comes first), as browsers do. Some themes print such
+	 * tags (Astra's menu button), and PHP's tag stripping then drops the rest of the page.
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	public static function close_tags( $html ) {
+		$fixed = preg_replace( '~</?[a-z](?:[^<>"\']++|"[^"]*+"|\'[^\']*+\')*+(?=<)~i', '$0>', (string) $html );
+		return null === $fixed ? (string) $html : $fixed;
+	}
+
+	/**
 	 * Visible text of HTML: no scripts or styles, entities decoded, whitespace collapsed, lower case.
 	 *
 	 * @param string $html HTML.
@@ -88,7 +100,7 @@ final class Verify {
 	 */
 	public static function plain( $html ) {
 		$html = (string) preg_replace( '#<(script|style|noscript|template|svg)\b[^>]*>.*?</\1>#is', ' ', (string) $html );
-		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = html_entity_decode( wp_strip_all_tags( self::close_tags( $html ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$text = str_replace( array( "\u{2019}", "\u{2018}", "\u{201C}", "\u{201D}", "\u{00A0}" ), array( "'", "'", '"', '"', ' ' ), $text );
 		return trim( mb_strtolower( (string) preg_replace( '/\s+/u', ' ', $text ) ) );
 	}
@@ -193,7 +205,11 @@ final class Verify {
 				$missing[] = $p;
 			}
 		}
-		$n   = count( $want['added'] ) + count( $want['removed'] );
+		$n = count( $want['added'] ) + count( $want['removed'] );
+		if ( '' !== $gate && count( $missing ) === $n ) {
+			// The content-only PressHelm user may get the coming-soon page too: that is not an old version.
+			return array( 'live' => 'not checked on the live page: the site is hidden behind a coming-soon page (' . $gate . '). The change is saved.' );
+		}
 		$out = array(
 			'live' => $missing
 				? 'not visible yet: ' . ( count( $missing ) === $n ? 'the live page still shows the old version' : ( $n - count( $missing ) ) . ' of ' . $n . ' changes show' ) . ' (a page cache or CDN may still serve it; it usually refreshes on its own, or the cache can be cleared)'

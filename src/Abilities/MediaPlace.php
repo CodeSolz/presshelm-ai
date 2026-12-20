@@ -422,6 +422,6 @@ final class MediaPlace {
 			return false !== strpos( $body, esc_html( get_the_title( $post ) ) );
 		}
 		$probe = esc_html( mb_substr( $text, 0, 30 ) );
-		return false !== strpos( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $body ) ), html_entity_decode( $probe ) ) || false !== strpos( $body, $probe );
+		return false !== strpos( preg_replace( '/\s+/', ' ', wp_strip_all_tags( \PressHelm\Recovery\Verify::close_tags( $body ) ) ), html_entity_decode( $probe ) ) || false !== strpos( $body, $probe );
 	}
 }

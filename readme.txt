@@ -1,18 +1,27 @@
 === PressHelm AI Site Developer – Website Doctor, MCP Server & Telegram AI Agent ===
 Contributors: codesolz, m.tuhin
-Tags: mcp, ai agent, site health, telegram, chatgpt
-Requires at least: 6.9
+Tags: mcp, claude, chatgpt, ai agent, telegram
+Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Your personal AI developer: a free website checkup, fixes you approve first, proof each fix worked, one-tap undo. From Claude, ChatGPT or Telegram.
+Connect Claude, ChatGPT, Cursor or Telegram to WordPress: an AI agent for content, SEO and WooCommerce, with approvals and one-tap undo.
 
 == Description ==
 
-PressHelm AI Site Developer gives your WordPress site its own AI developer. Tell it what you want in plain words, from Claude, ChatGPT or your own Telegram bot, and it does the work on your real site: pages, posts, products, images, menus, forms, page builders and SEO. Changes that matter wait for your approval, site changes are saved before they run, the result is checked afterwards, and changes can be put back with one tap.
+PressHelm AI Site Developer is an MCP server and AI agent for WordPress: it connects Claude, ChatGPT, Cursor, VS Code or your own Telegram bot to your site. Tell it what you want in plain words and it does the work on your real site: pages, posts, products, images, menus, forms, page builders and SEO. Changes that matter wait for your approval, site changes are saved before they run, the result is checked afterwards, and changes can be put back with one tap.
+
+= Connect Claude or ChatGPT to WordPress =
+
+1. Install the plugin, open PressHelm and choose "Use Claude or ChatGPT only".
+2. Connect the site to PressHelm Cloud (free plan, one emailed code, no password).
+3. Press "Add to Claude", "Add to Cursor" or "Add to VS Code", or copy the address into ChatGPT.
+4. Enter your site's address and allow the app in your own WordPress admin.
+
+Then just ask. No AI API key is needed: the AI work runs on the Claude, ChatGPT, Cursor or Copilot plan you already have. Claude Code and other apps on your computer that support MCP with sign-in work too.
 
 = Website Doctor: find what is wrong, fix it, prove it =
 
@@ -21,10 +30,6 @@ Run a free checkup from the PressHelm screen in WordPress, or ask "/checkup" in 
 While you are connected, the checkup also runs by itself once a week, and your Telegram bot tells you when it finds a new problem.
 
 For every problem the checkup says who can fix it: your AI developer, your AI developer with the free Power Tools extension, you, or your host. Ask your developer to fix them: it proposes one plan, waits for your approval, makes the changes, and then checks the same problems again. A problem counts as fixed only when the re-check shows it is gone.
-
-= Works with only Claude or ChatGPT =
-
-Already pay for Claude or ChatGPT? Choose "Use Claude or ChatGPT only" during setup: no AI API key and no Telegram bot needed. You can add them later.
 
 See it in action (1:33):
 
@@ -41,6 +46,9 @@ PressHelm is not affiliated with Telegram, Anthropic (Claude), OpenAI (ChatGPT) 
 * "Convert every big image on the homepage to WebP and tell me how much lighter the page got."
 * "Add a contact form with name, email, phone and message to the Contact page."
 * "Create an image of a cozy bakery at sunrise for the blog post header."
+* "Write better SEO titles and descriptions for my ten main pages."
+* "How were sales this month compared with last month, and what sold best?"
+* "Make a 15% coupon that ends on Sunday, minimum spend 30."
 
 Your developer reads the site first, asks once for a whole plan of changes, carries it out step by step, checks the result on the live page, and tells you what changed, with an Undo button for each change.
 
@@ -55,7 +63,7 @@ Your developer reads the site first, asks once for a whole plan of changes, carr
 
 **Pages, posts and content**
 
-* Write, edit, duplicate and publish posts and pages; edit blocks, menus and SEO fields (Yoast).
+* Write, edit, duplicate and publish posts and pages; edit blocks and menus.
 * Change many posts at once (status, categories, tags, template), restore earlier revisions, and find and change a text in pages, page-builder layouts and custom fields, with a preview first.
 * Staged edits: bigger changes to a published page are made on a hidden copy with a private preview link, then published into the same page with one approval.
 * See a page the way visitors get it and check that a change really shows on the live page.
@@ -65,6 +73,11 @@ Your developer reads the site first, asks once for a whole plan of changes, carr
 * Elementor, Beaver Builder, Brizy, SiteOrigin Page Builder, PageLayer, SeedProd, Visual Composer, Colibri, BoldGrid, Kubio and the block editor, through each builder's own save, so pages open normally in the builder.
 * Block collections such as Kadence Blocks, Spectra, GenerateBlocks, Stackable, Otter, Greenshift, GutenKit, CoBlocks, Getwid and Gutentor: one block changes at a time and the rest of the page stays exactly as it was.
 * Menus and global styles (colours and fonts of block themes).
+
+**SEO: Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO**
+
+* Read and write SEO titles, meta descriptions, canonical addresses and social sharing texts and images in the SEO plugin you already use.
+* After saving, the page itself is opened and you are told, field by field, whether the new value is really there.
 
 **Forms**
 
@@ -80,6 +93,8 @@ Your developer reads the site first, asks once for a whole plan of changes, carr
 **WooCommerce**
 
 * Create and edit products, variations, images, galleries, prices and stock; read orders and add order notes; import and export products from CSV with one undo for the whole import.
+* Sales report: orders, net sales, refunds and average order for any period, compared with the period before it, with best sellers and products that are out of stock.
+* Coupons: create, change and stop them. A new coupon needs an end date or a usage limit unless you say otherwise, so no discount runs on by accident.
 
 **Checks and reports**
 
@@ -173,6 +188,18 @@ No, if you use Claude or ChatGPT: choose "Use Claude or ChatGPT only" in setup a
 
 It only reads. It runs WordPress Site Health and its own checks (home page, recorded PHP errors, broken links in up to 100 recent pages and posts, image alt text, SEO descriptions, default content, tagline, permalinks, the "admin" username and the site icon) and lists what it found. Nothing changes until you ask your developer to fix something and approve it.
 
+= Which AI apps can I connect? =
+
+Claude (web and desktop), ChatGPT, Cursor, VS Code with GitHub Copilot, Claude Code, and other apps on your computer that support MCP over HTTP with sign-in. You can connect several and disconnect each one at any time under Connections.
+
+= Which SEO plugins does it work with? =
+
+Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO. It writes to the fields of the plugin you use and does not add its own SEO tags.
+
+= Does it work on older WordPress versions? =
+
+Yes, from WordPress 6.2. Running abilities that other plugins register needs WordPress 6.9, which introduced them.
+
 = Who pays for the AI? =
 
 You use your own AI provider account (or your Claude / ChatGPT plan when you work from those apps), so the provider bills you directly. PressHelm shows the estimated cost and stops at the limits you set.
@@ -202,6 +229,17 @@ No. On the Business and Agency plans one Telegram bot (and one Claude or ChatGPT
 5. Website checkup: a score and what to fix first, with who can fix each problem.
 
 == Changelog ==
+
+= Version: 1.0.5 ( December 20, 2026 ) =
+* New: SEO titles, descriptions, canonical addresses and social sharing fields in Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO (before: full support for Yoast SEO only). After saving, the page is opened and you are told whether each new value is really there.
+* New: one-click buttons to add PressHelm to Claude, Cursor and VS Code, and a ready command for Claude Code. They are also the last step of the "Use Claude or ChatGPT only" setup.
+* New: WooCommerce sales report. Ask how sales went and get orders, net sales, refunds and average order compared with the period before, best sellers and products out of stock.
+* New: WooCommerce coupons. Create, change and stop them in plain words, with one-tap undo.
+* New: works from WordPress 6.2 (before: 6.9).
+* Fix: changing the featured image or SEO fields on a staged copy of a page was refused. It now works without an approval, like other edits on the hidden copy.
+* Fix: copying a suggested prompt did nothing on sites without HTTPS.
+* Fix: on a site hidden behind a coming-soon page, an edit could be reported as "not visible yet" because of a cache. You are now told that the site is hidden and the change is saved.
+* Fix: with some themes (for example Astra with a dropdown menu), changes that were live were reported as "not visible yet". The page is now read correctly.
 
 = Version: 1.0.4 ( December 9, 2026 ) =
 * New: Website Doctor. A free checkup from the PressHelm screen, "/checkup" in Telegram, or "check my site" in Claude or ChatGPT. It lists what is wrong, most serious first, says who can fix each problem, and after a fix checks the same problems again, so a problem counts as fixed only when it is gone.

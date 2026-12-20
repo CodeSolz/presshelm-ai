@@ -145,6 +145,9 @@ final class ThirdParty {
 		if ( 0 === strpos( $name, 'presshelm/' ) ) {
 			return new \WP_Error( 'presshelm_payload', 'PressHelm\'s own abilities are used through their own tools' );
 		}
+		if ( ! function_exists( 'wp_get_ability' ) ) {
+			return new \WP_Error( 'presshelm_unsupported', 'Using other plugins\' abilities needs WordPress 6.9 or newer' );
+		}
 		$a = wp_get_ability( $name );
 		if ( ! $a ) {
 			return new \WP_Error( 'presshelm_not_found', 'No ability with that name (see abilities.discover)' );

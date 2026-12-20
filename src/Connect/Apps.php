@@ -32,6 +32,63 @@ final class Apps {
 	}
 
 	/**
+	 * Apps that can be connected, each with its one-click link or command. The links only open the
+	 * app with PressHelm's address filled in; signing in and allowing it still happen here.
+	 *
+	 * @return array<string, array{name:string,note:string,url?:string,protocols?:string[],button?:string,command?:string}>
+	 */
+	public static function clients() {
+		$url = self::mcp_url();
+		return array(
+			'claude'      => array(
+				'name'   => __( 'Claude', 'presshelm-ai' ),
+				'note'   => __( 'Claude opens with the address filled in. Press Add, then Connect.', 'presshelm-ai' ),
+				'button' => __( 'Add to Claude', 'presshelm-ai' ),
+				'url'    => 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=PressHelm&connectorUrl=' . rawurlencode( $url ),
+			),
+			'chatgpt'     => array(
+				'name'   => __( 'ChatGPT', 'presshelm-ai' ),
+				'note'   => __( 'Turn on Developer mode in ChatGPT\'s settings, create an app and paste the address above.', 'presshelm-ai' ),
+				'button' => __( 'Copy address and open ChatGPT', 'presshelm-ai' ),
+				'url'    => 'https://chatgpt.com/plugins',
+				'copy'   => true,
+			),
+			'cursor'      => array(
+				'name'      => __( 'Cursor', 'presshelm-ai' ),
+				'note'      => __( 'Cursor opens and asks to install PressHelm. Press Install, then sign in.', 'presshelm-ai' ),
+				'button'    => __( 'Add to Cursor', 'presshelm-ai' ),
+				'protocols' => array( 'cursor' ),
+				'url'       => 'cursor://anysphere.cursor-deeplink/mcp/install?name=PressHelm&config=' . rawurlencode( base64_encode( (string) wp_json_encode( array( 'url' => $url ), JSON_UNESCAPED_SLASHES ) ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Cursor's install link format.
+			),
+			'vscode'      => array(
+				'name'      => __( 'VS Code (GitHub Copilot)', 'presshelm-ai' ),
+				'note'      => __( 'VS Code opens and asks to install PressHelm. Press Install, then sign in.', 'presshelm-ai' ),
+				'button'    => __( 'Add to VS Code', 'presshelm-ai' ),
+				'protocols' => array( 'vscode' ),
+				'url'       => 'vscode:mcp/install?' . rawurlencode(
+					(string) wp_json_encode(
+						array(
+							'name' => 'presshelm',
+							'type' => 'http',
+							'url'  => $url,
+						),
+						JSON_UNESCAPED_SLASHES
+					)
+				),
+			),
+			'claude-code' => array(
+				'name'    => __( 'Claude Code', 'presshelm-ai' ),
+				'note'    => __( 'Run this in a terminal, then type /mcp in Claude Code to sign in.', 'presshelm-ai' ),
+				'command' => 'claude mcp add --transport http presshelm ' . $url,
+			),
+			'other'       => array(
+				'name' => __( 'Another AI app', 'presshelm-ai' ),
+				'note' => __( 'Any app on your computer that supports MCP over HTTP with sign-in: add the address above as a server.', 'presshelm-ai' ),
+			),
+		);
+	}
+
+	/**
 	 * The current administrator's login (recorded with each decision).
 	 *
 	 * @return string

@@ -51,6 +51,27 @@
 		} );
 	}
 
+	// Copies text; also on sites without HTTPS, where browsers offer no clipboard API.
+	var copyText = function ( text, done ) {
+		if ( navigator.clipboard && window.isSecureContext ) {
+			navigator.clipboard.writeText( text ).then( done, function () {} );
+			return;
+		}
+		var area = document.createElement( 'textarea' );
+		area.value = text;
+		area.setAttribute( 'readonly', '' );
+		area.style.position = 'fixed';
+		area.style.opacity = '0';
+		document.body.appendChild( area );
+		area.select();
+		try {
+			if ( document.execCommand( 'copy' ) ) {
+				done();
+			}
+		} catch ( e ) {}
+		document.body.removeChild( area );
+	};
+
 	// ------------------------------------------------------------------ copy buttons
 	Array.prototype.forEach.call( document.querySelectorAll( '.ph-copy' ), function ( btn ) {
 		btn.addEventListener( 'click', function () {
@@ -104,9 +125,14 @@
 					label.textContent = before;
 				}, 1400 );
 			};
-			if ( navigator.clipboard && window.isSecureContext ) {
-				navigator.clipboard.writeText( text ).then( done, function () {} );
-			}
+			copyText( text, done );
+		} );
+	} );
+
+	// ------------------------------------------------------------------ "Copy address and open": the link opens as usual
+	Array.prototype.forEach.call( document.querySelectorAll( 'a[data-copy-on-open]' ), function ( link ) {
+		link.addEventListener( 'click', function () {
+			copyText( link.getAttribute( 'data-copy-on-open' ), function () {} );
 		} );
 	} );
 

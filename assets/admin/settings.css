@@ -100,6 +100,8 @@
 .ph-cards { display: grid; gap: 16px; }
 .ph-cards.two { grid-template-columns: 1fr 1fr; }
 .ph-cards .ph-box { margin: 0; }
+.ph-client p { margin: 0 0 14px; }
+.ph-client .ph-btn { min-height: 40px; font-size: 14px; padding: 0 18px; }
 .ph-steps { margin: 0 0 0 18px; }
 .ph-steps li { margin-bottom: 6px; }
 .ph-empty { border: 1px dashed var(--ph-field); border-radius: var(--ph-radius); padding: 22px; text-align: center; color: var(--ph-muted); background: var(--ph-soft); }

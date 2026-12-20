@@ -107,7 +107,7 @@ final class Dispatcher {
 	 * Abilities that change one post's content, which may run without approval on a staged draft
 	 * copy (visitors see nothing until it is published with approval).
 	 */
-	const STAGE_EDITS = array( 'content.update', 'blocks.patch', 'content.text_edit', 'builder.update', 'builder.change', 'media.insert', 'seo.yoast.update', 'post_meta.update' );
+	const STAGE_EDITS = array( 'content.update', 'blocks.patch', 'content.text_edit', 'builder.update', 'builder.change', 'media.insert', 'seo.yoast.update', 'content.meta.update' );
 
 	/**
 	 * Whether a change only touches a staged draft copy (and cannot publish it).

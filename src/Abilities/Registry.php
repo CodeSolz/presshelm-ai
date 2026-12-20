@@ -140,7 +140,7 @@ final class Registry {
 				'undo'        => null,
 			),
 		);
-		$all = array_merge( $own, Content::definitions(), Media::definitions(), MediaEdit::definitions(), MediaPlace::definitions(), Mail::definitions(), Report::definitions(), Terms::definitions(), Site::definitions(), Plugins::definitions(), Themes::definitions(), Database::definitions(), Ops::definitions(), Cache::definitions(), Revisions::definitions(), Generic::definitions(), Seo::definitions(), Woo::definitions(), Builder::definitions(), PluginRecords::definitions(), Forms::definitions(), Logs::definitions(), PageView::definitions(), Stage::definitions(), Users::definitions(), Comments::definitions(), Core::definitions(), FileTools::definitions(), \PressHelm\Woo\Catalog::definitions(), Porting::definitions(), ThirdParty::definitions(), Acf::definitions(), Checkup::definitions(), MediaAlt::definitions() );
+		$all = array_merge( $own, Content::definitions(), Media::definitions(), MediaEdit::definitions(), MediaPlace::definitions(), Mail::definitions(), Report::definitions(), Terms::definitions(), Site::definitions(), Plugins::definitions(), Themes::definitions(), Database::definitions(), Ops::definitions(), Cache::definitions(), Revisions::definitions(), Generic::definitions(), Seo::definitions(), Woo::definitions(), Builder::definitions(), PluginRecords::definitions(), Forms::definitions(), Logs::definitions(), PageView::definitions(), Stage::definitions(), Users::definitions(), Comments::definitions(), Core::definitions(), FileTools::definitions(), \PressHelm\Woo\Catalog::definitions(), \PressHelm\Woo\Reports::definitions(), \PressHelm\Woo\Coupons::definitions(), Porting::definitions(), ThirdParty::definitions(), Acf::definitions(), Checkup::definitions(), MediaAlt::definitions() );
 		return $all;
 	}
 
@@ -158,7 +158,7 @@ final class Registry {
 	 * Registers the category and abilities with the WordPress Abilities API (if present).
 	 */
 	public static function register_with_wp() {
-		if ( ! function_exists( 'wp_register_ability' ) ) {
+		if ( ! function_exists( 'wp_register_ability' ) || ! function_exists( 'wp_register_ability_category' ) ) {
 			return;
 		}
 		add_action( 'wp_abilities_api_categories_init', array( self::class, 'register_category' ) );

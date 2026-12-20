@@ -179,6 +179,21 @@ final class Journal {
 					wc_delete_order_note( (int) $row['target'] );
 				}
 				break;
+			case 'woo_coupon':
+			case 'woo_coupon_created':
+				// Target: coupon id; before: its fields, {trashed_from} or (new coupon) {code}.
+				$r = \PressHelm\Woo\Coupons::restore( (string) $row['kind'], (int) $row['target'], $before );
+				if ( is_wp_error( $r ) ) {
+					return $r;
+				}
+				break;
+			case 'seo_aioseo':
+				// Target: post id; before: All in One SEO's columns that were changed.
+				$r = \PressHelm\Abilities\SeoPlugins::restore_aioseo( (int) $row['target'], $before );
+				if ( is_wp_error( $r ) ) {
+					return $r;
+				}
+				break;
 			case 'menu':
 				// Target: menu id; before: {items} with every field (restored exactly).
 				\PressHelm\Abilities\Site::restore_menu( (int) $row['target'], (array) ( $before['items'] ?? array() ) );

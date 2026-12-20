@@ -360,11 +360,18 @@ final class Dashboard {
 			__( 'Run a speed test on my home page and fix the biggest problem', 'presshelm-ai' ),
 			__( 'Show me today\'s orders', 'presshelm-ai' ),
 			__( 'Find spelling mistakes on my About page', 'presshelm-ai' ),
+			__( 'Write better SEO titles and descriptions for my main pages', 'presshelm-ai' ),
 			__( 'Add a contact form to my Contact page', 'presshelm-ai' ),
 			__( 'What did you change on my site this week?', 'presshelm-ai' ),
 		);
-		$c     = Connection::get();
-		echo '<section class="ph-box ph-ideas" aria-labelledby="ph-ideas-title"><div class="ph-box-head"><h3 id="ph-ideas-title">' . esc_html__( 'Try asking', 'presshelm-ai' ) . '</h3><span class="ph-box-meta">' . esc_html__( 'Tap to copy, then paste it to your bot', 'presshelm-ai' ) . '</span></div><div class="ph-idea-list">';
+		if ( class_exists( 'WooCommerce' ) ) {
+			$ideas[] = __( 'How were sales this month compared with last month?', 'presshelm-ai' );
+			$ideas[] = __( 'Make a 15% coupon that ends on Sunday', 'presshelm-ai' );
+		} else {
+			$ideas = array_values( array_diff( $ideas, array( __( 'Show me today\'s orders', 'presshelm-ai' ) ) ) );
+		}
+		$c = Connection::get();
+		echo '<section class="ph-box ph-ideas" aria-labelledby="ph-ideas-title"><div class="ph-box-head"><h3 id="ph-ideas-title">' . esc_html__( 'Try asking', 'presshelm-ai' ) . '</h3><span class="ph-box-meta">' . esc_html( empty( $c['telegram'] ) ? __( 'Tap to copy, then paste it into your AI app', 'presshelm-ai' ) : __( 'Tap to copy, then paste it to your bot', 'presshelm-ai' ) ) . '</span></div><div class="ph-idea-list">';
 		foreach ( $ideas as $idea ) {
 			echo '<button type="button" class="ph-idea" data-copy-text="' . esc_attr( $idea ) . '" data-done="' . esc_attr__( 'Copied', 'presshelm-ai' ) . '">' . wp_kses( Icons::line( 'message', 16 ), Icons::kses() ) . '<span>' . esc_html( $idea ) . '</span></button>';
 		}

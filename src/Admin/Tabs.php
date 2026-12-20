@@ -479,20 +479,7 @@ final class Tabs {
 
 	/** Claude and ChatGPT apps (M4.18): the connector address and the apps connected now. */
 	private static function apps_section() {
-		echo '<div class="ph-box"><label class="ph-label" for="presshelm-mcp-url">' . esc_html__( 'Connector address', 'presshelm-ai' ) . '</label>';
-		echo '<div class="ph-key-row"><input id="presshelm-mcp-url" type="text" class="ph-input code" readonly value="' . esc_attr( \PressHelm\Connect\Apps::mcp_url() ) . '">';
-		echo '<button type="button" class="button ph-copy" data-copy="presshelm-mcp-url" data-done="' . esc_attr__( 'Copied', 'presshelm-ai' ) . '">' . esc_html__( 'Copy', 'presshelm-ai' ) . '</button></div>';
-		echo '<p class="ph-help">' . esc_html__( 'Paste it into your app, then sign in with this site\'s address and allow it here in WordPress.', 'presshelm-ai' ) . '</p></div>';
-		echo '<div class="ph-cards two">';
-		echo '<div class="ph-box"><h3>' . esc_html__( 'Claude', 'presshelm-ai' ) . '</h3><ol class="ph-steps">';
-		echo '<li>' . esc_html__( 'Settings → Connectors → Add custom connector.', 'presshelm-ai' ) . '</li>';
-		echo '<li>' . esc_html__( 'Paste the connector address and add it.', 'presshelm-ai' ) . '</li>';
-		echo '<li>' . esc_html__( 'Connect, enter this site\'s address, allow it in WordPress.', 'presshelm-ai' ) . '</li></ol></div>';
-		echo '<div class="ph-box"><h3>' . esc_html__( 'ChatGPT', 'presshelm-ai' ) . '</h3><ol class="ph-steps">';
-		echo '<li>' . esc_html__( 'Settings → Apps → Advanced settings: turn on Developer mode.', 'presshelm-ai' ) . '</li>';
-		echo '<li>' . esc_html__( 'Create app and paste the connector address.', 'presshelm-ai' ) . '</li>';
-		echo '<li>' . esc_html__( 'Sign in with this site\'s address, allow it in WordPress.', 'presshelm-ai' ) . '</li></ol></div>';
-		echo '</div>';
+		self::app_links();
 		echo '<h3 class="ph-subhead">' . esc_html__( 'Connected apps', 'presshelm-ai' ) . '</h3>';
 		$apps = \PressHelm\Connect\Apps::all();
 		if ( is_wp_error( $apps ) ) {
@@ -513,6 +500,39 @@ final class Tabs {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table></div>';
+	}
+
+	/**
+	 * One-click links that add PressHelm to an AI app (also the last setup step of the Claude /
+	 * ChatGPT-only setup).
+	 */
+	public static function app_links() {
+		$url = \PressHelm\Connect\Apps::mcp_url();
+		echo '<div class="ph-box"><label class="ph-label" for="presshelm-mcp-url">' . esc_html__( 'Connector address', 'presshelm-ai' ) . '</label>';
+		echo '<div class="ph-key-row"><input id="presshelm-mcp-url" type="text" class="ph-input code" readonly value="' . esc_attr( $url ) . '">';
+		echo '<button type="button" class="button ph-copy" data-copy="presshelm-mcp-url" data-done="' . esc_attr__( 'Copied', 'presshelm-ai' ) . '">' . esc_html__( 'Copy', 'presshelm-ai' ) . '</button></div>';
+		/* translators: %s: this site's address */
+		echo '<p class="ph-help">' . esc_html( sprintf( __( 'Choose your app below. When it asks for your site, enter %s, then allow it here in WordPress.', 'presshelm-ai' ), (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) . untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ) ) ) . '</p></div>';
+		echo '<div class="ph-cards two">';
+		foreach ( \PressHelm\Connect\Apps::clients() as $id => $c ) {
+			echo '<div class="ph-box ph-client"><h3>' . esc_html( $c['name'] ) . '</h3><p>' . esc_html( $c['note'] ) . '</p>';
+			if ( ! empty( $c['url'] ) ) {
+				$protocols = $c['protocols'] ?? array( 'https' );
+				printf(
+					'<a class="ph-btn %1$s" href="%2$s"%3$s%4$s>%5$s</a>',
+					esc_attr( 'claude' === $id ? 'ph-btn-primary' : 'ph-btn-outline' ),
+					esc_url( $c['url'], $protocols ),
+					in_array( 'https', $protocols, true ) ? ' target="_blank" rel="noopener noreferrer"' : '',
+					empty( $c['copy'] ) ? '' : ' data-copy-on-open="' . esc_attr( $url ) . '"',
+					esc_html( $c['button'] )
+				);
+			} elseif ( ! empty( $c['command'] ) ) {
+				echo '<div class="ph-key-row"><input id="presshelm-cmd-' . esc_attr( $id ) . '" type="text" class="ph-input code" readonly aria-label="' . esc_attr( $c['name'] ) . '" value="' . esc_attr( $c['command'] ) . '">';
+				echo '<button type="button" class="button ph-copy" data-copy="presshelm-cmd-' . esc_attr( $id ) . '" data-done="' . esc_attr__( 'Copied', 'presshelm-ai' ) . '">' . esc_html__( 'Copy', 'presshelm-ai' ) . '</button></div>';
+			}
+			echo '</div>';
+		}
+		echo '</div>';
 	}
 
 	/** The customer's bot. */
@@ -1023,6 +1043,15 @@ final class Tabs {
 			case 'post_meta':
 				/* translators: %d: post id */
 				return sprintf( __( 'Featured image / SEO fields of #%d', 'presshelm-ai' ), (int) $t );
+			case 'seo_aioseo':
+				/* translators: %d: post id */
+				return sprintf( __( 'SEO fields of #%d (All in One SEO)', 'presshelm-ai' ), (int) $t );
+			case 'woo_coupon':
+				/* translators: %d: coupon id */
+				return sprintf( __( 'Coupon #%d (earlier version)', 'presshelm-ai' ), (int) $t );
+			case 'woo_coupon_created':
+				/* translators: %d: coupon id */
+				return sprintf( __( 'Coupon #%d was added (putting back moves it to the trash)', 'presshelm-ai' ), (int) $t );
 			case 'file':
 				/* translators: %s: root|path */
 				return sprintf( __( 'File %s', 'presshelm-ai' ), str_replace( '|', ' → ', $t ) );

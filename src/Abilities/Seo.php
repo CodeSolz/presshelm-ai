@@ -8,6 +8,10 @@
  *   through Yoast's Surfaces API (what Yoast prints on the page). A mismatch undoes the change.
  * Fields Yoast does not offer here are reported as unsupported, never guessed.
  *
+ * Without Yoast, the same two abilities work on Rank Math, All in One SEO, SEOPress, The SEO
+ * Framework or Slim SEO (see SeoPlugins). The ability ids keep "yoast" in their names because
+ * connected sites and PressHelm Cloud already use them.
+ *
  * @package PressHelm
  */
 
@@ -67,8 +71,8 @@ final class Seo {
 				'cap'         => 'edit_posts',
 				'mutates'     => false,
 				'run'         => array( self::class, 'inspect' ),
-				'label'       => 'Read Yoast SEO fields',
-				'description' => 'Which Yoast SEO fields this post can have (from Yoast itself), their stored values and what Yoast actually outputs for the page.',
+				'label'       => 'Read SEO fields',
+				'description' => 'Which SEO fields this post can have in the active SEO plugin (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework or Slim SEO), their stored values and what the page actually outputs.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array( 'id' => $id ),
@@ -87,8 +91,8 @@ final class Seo {
 				'cap'         => 'edit_posts',
 				'mutates'     => true,
 				'run'         => array( self::class, 'update' ),
-				'label'       => 'Change Yoast SEO fields',
-				'description' => 'Sets Yoast SEO fields of one post (empty string = back to Yoast\'s default), through Yoast\'s API, verified against what Yoast outputs.',
+				'label'       => 'Change SEO fields',
+				'description' => 'Sets SEO fields of one post in the active SEO plugin (empty string = back to the plugin\'s default), read back after saving and checked against what the page outputs.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -120,7 +124,7 @@ final class Seo {
 	 */
 	public static function available() {
 		if ( ! defined( 'WPSEO_VERSION' ) ) {
-			return new \WP_Error( 'presshelm_no_yoast', 'Yoast SEO is not active on this site.' );
+			return new \WP_Error( 'presshelm_no_yoast', 'No SEO plugin PressHelm works with (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO) is active on this site.' );
 		}
 		if ( version_compare( (string) WPSEO_VERSION, self::MIN_YOAST, '<' ) ) {
 			return new \WP_Error( 'presshelm_yoast_version', 'Yoast SEO ' . WPSEO_VERSION . ' is too old: PressHelm needs ' . self::MIN_YOAST . ' or newer (for verified changes). Update Yoast first.' );
@@ -234,12 +238,34 @@ final class Seo {
 	}
 
 	/**
+	 * The post to work on when another SEO plugin than Yoast is active; null when this class is the
+	 * one to use.
+	 *
+	 * @param array $p {id}.
+	 * @return \WP_Post|\WP_Error|null
+	 */
+	private static function other_plugin( array $p ) {
+		if ( defined( 'WPSEO_VERSION' ) || '' === SeoPlugins::active() ) {
+			return null;
+		}
+		$post = get_post( (int) $p['id'] );
+		if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return new \WP_Error( 'presshelm_not_found', 'Post not found' );
+		}
+		return $post;
+	}
+
+	/**
 	 * Fields, stored values and Yoast's output for one post.
 	 *
 	 * @param array $p {id}.
 	 * @return array|\WP_Error
 	 */
 	public static function inspect( array $p ) {
+		$other = self::other_plugin( $p );
+		if ( null !== $other ) {
+			return is_wp_error( $other ) ? $other : SeoPlugins::inspect( $other );
+		}
 		$ok = self::available();
 		if ( is_wp_error( $ok ) ) {
 			return $ok;
@@ -338,6 +364,10 @@ final class Seo {
 	 * @return array|\WP_Error
 	 */
 	public static function update( array $p, $command_id ) {
+		$other = self::other_plugin( $p );
+		if ( null !== $other ) {
+			return is_wp_error( $other ) ? $other : SeoPlugins::update( $other, (array) $p['fields'], $command_id );
+		}
 		$ok = self::available();
 		if ( is_wp_error( $ok ) ) {
 			return $ok;

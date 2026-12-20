@@ -178,7 +178,7 @@ final class Site {
 				'mutates'     => false,
 				'run'         => array( self::class, 'meta_get' ),
 				'label'       => 'Read SEO fields and featured image',
-				'description' => 'Featured image and the SEO title/description used by the active SEO plugin (Yoast, Rank Math or SEOPress).',
+				'description' => 'Featured image and the SEO title/description used by the active SEO plugin (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework or Slim SEO).',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array( 'id' => $id ),
@@ -681,6 +681,17 @@ final class Site {
 		}
 		$seo   = self::seo_keys();
 		$thumb = (int) get_post_thumbnail_id( $post );
+		$other = $seo ? '' : SeoPlugins::active();
+		if ( '' !== $other ) {
+			$stored = SeoPlugins::stored( $other, $post->ID );
+			return array(
+				'id'              => $post->ID,
+				'featured_image'  => $thumb ? $thumb : null,
+				'seo_plugin'      => $other,
+				'seo_title'       => $stored['title'],
+				'seo_description' => $stored['description'],
+			);
+		}
 		return array(
 			'id'              => $post->ID,
 			'featured_image'  => $thumb ? $thumb : null,
@@ -705,8 +716,21 @@ final class Site {
 		$seo     = self::seo_keys();
 		$changes = array();
 		if ( isset( $p['seo_title'] ) || isset( $p['seo_description'] ) ) {
+			if ( ! $seo && '' !== SeoPlugins::active() ) {
+				// Plugins that keep these fields in their own way: one kind of change per step, so one undo covers it.
+				if ( isset( $p['featured_image'] ) ) {
+					return new \WP_Error( 'presshelm_payload', 'On this site, set the featured image and the SEO fields in two separate steps. Nothing was changed.' );
+				}
+				$fields = array();
+				foreach ( array( 'seo_title' => 'title', 'seo_description' => 'description' ) as $from => $to ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- two short pairs.
+					if ( isset( $p[ $from ] ) ) {
+						$fields[ $to ] = sanitize_text_field( (string) $p[ $from ] );
+					}
+				}
+				return SeoPlugins::update( $post, $fields, $command_id );
+			}
 			if ( ! $seo ) {
-				return new \WP_Error( 'presshelm_no_seo_plugin', 'No supported SEO plugin (Yoast, Rank Math, SEOPress) is active, so there is no SEO title/description to set.' );
+				return new \WP_Error( 'presshelm_no_seo_plugin', 'No supported SEO plugin (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO) is active, so there is no SEO title/description to set.' );
 			}
 			if ( isset( $p['seo_title'] ) ) {
 				$changes[ $seo['title'] ] = sanitize_text_field( (string) $p['seo_title'] );

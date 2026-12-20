@@ -887,8 +887,8 @@ final class WizardPage {
 		echo '<h2>' . esc_html__( 'Connected successfully', 'presshelm-ai' ) . '</h2>';
 		if ( $done && ! $ai && ! $tg && State::apps_only() ) {
 			echo '<ul class="presshelm-checklist"><li class="ok">' . esc_html__( 'Site connected to PressHelm Cloud', 'presshelm-ai' ) . '</li>';
-			echo '<li class="pending">' . esc_html__( 'Next: add PressHelm to Claude or ChatGPT (one step)', 'presshelm-ai' ) . '</li></ul>';
-			echo '<p><a class="button button-primary hero" href="' . esc_url( Tabs::url( 'apps' ) ) . '">' . esc_html__( 'Add PressHelm to Claude or ChatGPT', 'presshelm-ai' ) . '</a></p>';
+			echo '<li class="pending">' . esc_html__( 'Next: add PressHelm to your AI app (one step)', 'presshelm-ai' ) . '</li></ul>';
+			Tabs::app_links();
 			echo '<p class="description">' . esc_html__( 'Want your own Telegram bot too? It uses your own AI key; add both any time from Settings.', 'presshelm-ai' ) . '</p>';
 			echo '<p class="description">' . esc_html__( 'Try first: "Run a website checkup and fix what you can."', 'presshelm-ai' ) . '</p>';
 			return;

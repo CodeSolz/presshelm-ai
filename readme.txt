@@ -131,7 +131,7 @@ When you connect, you let PressHelm Cloud carry out the content tasks you ask fo
 
 = PressHelm plans =
 
-The plugin is free, and the PressHelm Cloud service has a free plan: one site, 100 AI actions a day, Telegram, Claude and ChatGPT, approvals and undo. Paid plans add more sites and daily actions, scheduled tasks, uptime monitoring, team members and, on Business and Agency, Growth Intelligence and one bot for all your sites. The AI work happens on PressHelm Cloud; this plugin carries out the resulting content changes on your site. See https://presshelmai.com/#pricing.
+The plugin is free, and the PressHelm Cloud service has a free plan: unlimited sites, 100 AI actions a day shared by all of them, Telegram, Claude and ChatGPT, approvals and undo. Paid plans add more daily actions, scheduled tasks, uptime monitoring, team members and, on Business and Agency, Growth Intelligence and one bot for all your sites. The AI work happens on PressHelm Cloud; this plugin carries out the resulting content changes on your site. See https://presshelmai.com/#pricing.
 
 == External services ==
 

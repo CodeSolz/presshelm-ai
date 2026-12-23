@@ -3,7 +3,7 @@
  * Plugin Name:       PressHelm AI Site Developer – Website Doctor, MCP Server & Telegram AI Agent
  * Plugin URI:        https://presshelmai.com/
  * Description:       Connect Claude, ChatGPT, Cursor or Telegram to WordPress: an AI agent for content, SEO and WooCommerce, with approvals and one-tap undo.
- * Version:           1.0.5
+ * Version:           1.0.6
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            CodeSolz
@@ -28,7 +28,7 @@ if ( defined( 'PRESSHELM_VERSION' ) ) {
 	return;
 }
 
-define( 'PRESSHELM_VERSION', '1.0.5' );
+define( 'PRESSHELM_VERSION', '1.0.6' );
 define( 'PRESSHELM_FILE', __FILE__ );
 define( 'PRESSHELM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PRESSHELM_URL', plugin_dir_url( __FILE__ ) );

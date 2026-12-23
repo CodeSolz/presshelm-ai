@@ -4,7 +4,7 @@ Tags: mcp, claude, chatgpt, ai agent, telegram
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,8 @@ Your developer reads the site first, asks once for a whole plan of changes, carr
 This plugin changes content and data only. It never installs, updates, activates or removes plugins or themes, never manages users or roles, never updates WordPress, never changes site settings (general, reading, discussion and permalink settings, the site logo and icon, or WooCommerce store settings), never clears caches or runs maintenance, never writes code or edits theme and plugin files, and never changes database rows directly. Settings are only read, so your developer can explain them; you change them in WordPress yourself.
 
 If you want your AI developer to do those administrative jobs too, the separate PressHelm Power Tools extension adds them. It is free for every PressHelm plan and is downloaded from https://presshelmai.com/download/. Nothing in this plugin is locked or waits for it.
+
+Power Tools also includes PressHelm Forms: a form builder with encrypted fields (only the people you choose can read them), and encryption for the entries of Gravity Forms, Fluent Forms, Formidable and WPForms Pro. Your AI developer only ever sees masks of those values.
 
 = How PressHelm acts on your site =
 
@@ -229,6 +231,9 @@ No. On the Business and Agency plans one Telegram bot (and one Claude or ChatGPT
 5. Website checkup: a score and what to fix first, with who can fix each problem.
 
 == Changelog ==
+
+= Version: 1.0.6 ( December 23, 2026 ) =
+* Readme: describes PressHelm Forms in the free PressHelm Power Tools extension (a form builder with encrypted fields, and encryption for Gravity Forms, Fluent Forms, Formidable and WPForms Pro entries). No changes to this plugin's code.
 
 = Version: 1.0.5 ( December 20, 2026 ) =
 * New: SEO titles, descriptions, canonical addresses and social sharing fields in Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO (before: full support for Yoast SEO only). After saving, the page is opened and you are told whether each new value is really there.
